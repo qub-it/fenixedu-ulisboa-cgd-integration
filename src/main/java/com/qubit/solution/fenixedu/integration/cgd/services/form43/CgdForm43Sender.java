@@ -369,7 +369,7 @@ public class CgdForm43Sender extends BennuWebServiceClient<IIESService> {
         return returnValue;
     }
 
-    private static Person createPerson(org.fenixedu.academic.domain.Person person, AcademicCalendarRootEntry calendar) {
+    private static Person createPerson(final org.fenixedu.academic.domain.Person person, AcademicCalendarRootEntry calendar) {
         Person personData = new Person();
 
         executeIfAllowed(person, CgdAuthorizationCodes.BASIC_INFO, () -> personData.setName(person.getName()));
@@ -393,15 +393,8 @@ public class CgdForm43Sender extends BennuWebServiceClient<IIESService> {
         executeIfAllowed(person, CgdAuthorizationCodes.BASIC_INFO,
                 () -> personData.setFiscalNumber(objectFactory.createPersonFiscalNumber(person.getSocialSecurityNumber())));
 
-        PersonalIngressionData personalIngressionDataByExecutionYear =
-                person.getStudent().getPersonalIngressionDataByExecutionYear(ExecutionYear.findCurrent(calendar));
-        if (personalIngressionDataByExecutionYear != null) {
-            org.fenixedu.academic.domain.person.MaritalStatus maritalStatus =
-                    personalIngressionDataByExecutionYear.getMaritalStatus();
-            executeIfAllowed(person, CgdAuthorizationCodes.EXTENDED_INFO_MARITAL_STATUS, () -> personData
-                    .setMaritalStatusCode(objectFactory.createPersonMaritalStatusCode(getCodeForMaritalStatus(maritalStatus))));
-
-        }
+        executeIfAllowed(person, CgdAuthorizationCodes.EXTENDED_INFO_MARITAL_STATUS, () -> personData
+                .setMaritalStatusCode(objectFactory.createPersonMaritalStatusCode(getCodeForMaritalStatus(person.getMaritalStatus()))));
 
         executeIfAllowed(person, CgdAuthorizationCodes.EXTENDED_INFO_FATHER_NAME,
                 () -> personData.setFather(objectFactory.createPersonFather(getShortNameFor(person.getNameOfFather()))));
